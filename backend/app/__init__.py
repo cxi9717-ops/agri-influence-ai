@@ -1,0 +1,2 @@
+"""AgriInfluence AI backend application."""
+

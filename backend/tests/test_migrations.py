@@ -30,6 +30,8 @@ def test_alembic_upgrade_and_downgrade_round_trip(
     assert "influencers" in upgraded_tables
     assert "influencer_platforms" in upgraded_tables
     assert "influencer_crops" in upgraded_tables
+    assert "campaigns" in upgraded_tables
+    assert "campaign_target_regions" in upgraded_tables
 
     command.downgrade(alembic_config, "base")
 
@@ -37,3 +39,4 @@ def test_alembic_upgrade_and_downgrade_round_trip(
     assert "influencers" not in downgraded_tables
     assert "influencer_platforms" not in downgraded_tables
     assert "influencer_crops" not in downgraded_tables
+    assert "campaigns" not in downgraded_tables

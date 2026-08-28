@@ -1,3 +1,9 @@
+from app.models.campaign import (
+    Campaign,
+    CampaignTargetCountry,
+    CampaignTargetPlatform,
+    CampaignTargetRegion,
+)
 from app.models.influencer import (
     ContentCategory,
     Crop,
@@ -8,6 +14,10 @@ from app.models.influencer import (
 )
 
 __all__ = [
+    "Campaign",
+    "CampaignTargetCountry",
+    "CampaignTargetPlatform",
+    "CampaignTargetRegion",
     "ContentCategory",
     "Crop",
     "FarmType",
@@ -15,4 +25,3 @@ __all__ = [
     "InfluencerPlatform",
     "TractorBrand",
 ]
-

@@ -1,3 +1,4 @@
+from app.schemas.campaign import CampaignCreate, CampaignResponse, CampaignUpdate
 from app.schemas.influencer import (
     InfluencerCreate,
     InfluencerListFilters,
@@ -9,6 +10,9 @@ from app.schemas.influencer import (
 )
 
 __all__ = [
+    "CampaignCreate",
+    "CampaignResponse",
+    "CampaignUpdate",
     "InfluencerCreate",
     "InfluencerListFilters",
     "InfluencerPlatformCreate",

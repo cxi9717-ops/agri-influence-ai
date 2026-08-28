@@ -62,6 +62,30 @@ export interface InfluencerFilters {
   status?: WorkflowStatus
 }
 
+export interface InfluencerUpdate {
+  name: string
+  email: string | null
+  country_code: string
+  region: string | null
+  language_code: string
+  notes: string | null
+  farm_size: string | null
+  farm_size_unit: 'acres' | 'hectares' | null
+  workflow_status: WorkflowStatus
+}
+
+async function parseApiError(response: Response, fallback: string): Promise<Error> {
+  try {
+    const body = (await response.json()) as { detail?: unknown }
+    if (typeof body.detail === 'string') {
+      return new Error(body.detail)
+    }
+  } catch {
+    // Use the status-based fallback when the response does not contain JSON.
+  }
+  return new Error(`${fallback} (${response.status})`)
+}
+
 export function influencerFiltersToSearchParams(
   filters: InfluencerFilters,
 ): URLSearchParams {
@@ -93,4 +117,40 @@ export async function fetchInfluencers(
   }
 
   return (await response.json()) as Influencer[]
+}
+
+export async function fetchInfluencer(
+  influencerId: number,
+  signal?: AbortSignal,
+): Promise<Influencer> {
+  const response = await fetch(`/api/influencers/${influencerId}`, {
+    headers: { Accept: 'application/json' },
+    signal,
+  })
+
+  if (!response.ok) {
+    throw await parseApiError(response, 'Unable to load influencer')
+  }
+
+  return (await response.json()) as Influencer
+}
+
+export async function updateInfluencer(
+  influencerId: number,
+  data: InfluencerUpdate,
+): Promise<Influencer> {
+  const response = await fetch(`/api/influencers/${influencerId}`, {
+    method: 'PUT',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(data),
+  })
+
+  if (!response.ok) {
+    throw await parseApiError(response, 'Unable to update influencer')
+  }
+
+  return (await response.json()) as Influencer
 }

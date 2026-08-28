@@ -1,21 +1,10 @@
 import type {
   Influencer,
   InfluencerPlatform,
-  SocialPlatform,
 } from '../../api/influencers'
+import { Link } from 'react-router-dom'
+import { compactNumber, PLATFORM_LABELS } from './presentation'
 import { StatusBadge } from './StatusBadge'
-
-const PLATFORM_LABELS: Record<SocialPlatform, string> = {
-  youtube: 'YouTube',
-  instagram: 'Instagram',
-  facebook: 'Facebook',
-  tiktok: 'TikTok',
-}
-
-const compactNumber = new Intl.NumberFormat('en-US', {
-  notation: 'compact',
-  maximumFractionDigits: 1,
-})
 
 function primaryPlatform(influencer: Influencer): InfluencerPlatform | null {
   if (influencer.platforms.length === 0) {
@@ -82,7 +71,12 @@ export function InfluencerTable({ influencers }: InfluencerTableProps) {
               return (
                 <tr key={influencer.id} className="transition-colors hover:bg-slate-50/70">
                   <td className="px-5 py-4">
-                    <p className="font-medium text-slate-900">{influencer.name}</p>
+                    <Link
+                      to={`/influencers/${influencer.id}`}
+                      className="font-medium text-slate-900 transition hover:text-emerald-700 focus:outline-none focus:underline"
+                    >
+                      {influencer.name}
+                    </Link>
                     <p className="mt-1 text-xs text-slate-500">
                       {influencer.email ?? 'No email on file'}
                     </p>
@@ -131,4 +125,3 @@ export function InfluencerTable({ influencers }: InfluencerTableProps) {
     </div>
   )
 }
-

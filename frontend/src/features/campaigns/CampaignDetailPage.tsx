@@ -7,6 +7,7 @@ import {
 } from '../../api/campaigns'
 import { LoadingState, PageState } from '../influencers/PageState'
 import { CampaignForm } from './CampaignForm'
+import { CampaignRecommendations } from './CampaignRecommendations'
 
 const objectiveLabels: Record<Campaign['objective'], string> = {
   brand_awareness: 'Brand Awareness',
@@ -166,6 +167,7 @@ export function CampaignDetailPage() {
           <Detail title="Content Categories"><Tags values={campaign.target_content_categories.map((item) => item.name)} /></Detail>
         </div>
       )}
+      <CampaignRecommendations key={`${campaign.id}-${campaign.updated_at}`} campaignId={campaign.id} />
     </div>
   )
 }

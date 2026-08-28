@@ -54,6 +54,44 @@ export interface CampaignPayload {
   target_content_category_ids: number[]
 }
 
+export interface ScoreDimension {
+  score: number
+  maximum_score: number
+  reasons: string[]
+}
+
+export interface MatchScoreBreakdown {
+  crop: ScoreDimension
+  content_category: ScoreDimension
+  platform: ScoreDimension
+  follower_range: ScoreDimension
+  engagement: ScoreDimension
+  profile_completeness: ScoreDimension
+}
+
+export interface RecommendationPlatform {
+  id: number
+  platform: SocialPlatform
+  profile_url: string
+  handle: string
+  followers: number | null
+  average_views: number | null
+  engagement_rate: string | null
+  updated_at: string
+}
+
+export interface CampaignRecommendation {
+  influencer_id: number
+  name: string
+  country: string
+  region: string | null
+  platforms: RecommendationPlatform[]
+  total_score: number
+  scoring_version: 'v1'
+  breakdown: MatchScoreBreakdown
+  match_reasons: string[]
+}
+
 interface ValidationIssue {
   loc?: Array<string | number>
   msg?: string
@@ -100,6 +138,17 @@ export function fetchCampaigns(signal?: AbortSignal): Promise<Campaign[]> {
 
 export function fetchCampaign(id: number, signal?: AbortSignal): Promise<Campaign> {
   return getJson(`/api/campaigns/${id}`, 'Unable to load campaign', signal)
+}
+
+export function fetchCampaignRecommendations(
+  campaignId: number,
+  signal?: AbortSignal,
+): Promise<CampaignRecommendation[]> {
+  return getJson(
+    `/api/campaigns/${campaignId}/recommendations`,
+    'Unable to load recommended influencers',
+    signal,
+  )
 }
 
 export function fetchCrops(signal?: AbortSignal): Promise<CampaignLookup[]> {

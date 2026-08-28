@@ -39,3 +39,24 @@ class CampaignStatus(StrEnum):
     ACTIVE = "active"
     COMPLETED = "completed"
     ARCHIVED = "archived"
+
+
+class CollaborationStatus(StrEnum):
+    SHORTLISTED = "shortlisted"
+    CONTACTED = "contacted"
+    NEGOTIATING = "negotiating"
+    PRODUCT_SENT = "product_sent"
+    CONTENT_CREATING = "content_creating"
+    PUBLISHED = "published"
+    COMPLETED = "completed"
+    REJECTED = "rejected"
+
+
+class CollaborationType(StrEnum):
+    PRODUCT_REVIEW = "product_review"
+    SPONSORED_POST = "sponsored_post"
+    PRODUCT_SEEDING = "product_seeding"
+    VIDEO_COLLABORATION = "video_collaboration"
+    EVENT_DEMO_DAY = "event_demo_day"
+    AFFILIATE_LEAD_GENERATION = "affiliate_lead_generation"
+    OTHER = "other"

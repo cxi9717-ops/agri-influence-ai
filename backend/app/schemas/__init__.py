@@ -1,4 +1,10 @@
 from app.schemas.campaign import CampaignCreate, CampaignResponse, CampaignUpdate
+from app.schemas.collaboration import (
+    CollaborationCreate,
+    CollaborationListFilters,
+    CollaborationResponse,
+    CollaborationUpdate,
+)
 from app.schemas.influencer import (
     InfluencerCreate,
     InfluencerListFilters,
@@ -23,6 +29,10 @@ __all__ = [
     "CampaignRecommendationResponse",
     "CampaignResponse",
     "CampaignUpdate",
+    "CollaborationCreate",
+    "CollaborationListFilters",
+    "CollaborationResponse",
+    "CollaborationUpdate",
     "InfluencerCreate",
     "InfluencerListFilters",
     "InfluencerPlatformCreate",

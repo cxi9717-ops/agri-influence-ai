@@ -182,6 +182,11 @@ class Influencer(Base):
     content_categories: Mapped[list[ContentCategory]] = relationship(
         secondary=influencer_content_categories,
     )
+    collaborations: Mapped[list["Collaboration"]] = relationship(
+        back_populates="influencer",
+        passive_deletes="all",
+        order_by="Collaboration.id",
+    )
 
 
 class InfluencerPlatform(Base):

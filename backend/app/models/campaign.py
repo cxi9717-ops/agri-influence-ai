@@ -160,6 +160,11 @@ class Campaign(Base):
         secondary=campaign_target_content_categories,
         order_by="ContentCategory.name",
     )
+    collaborations: Mapped[list["Collaboration"]] = relationship(
+        back_populates="campaign",
+        passive_deletes="all",
+        order_by="Collaboration.id",
+    )
 
 
 class CampaignTargetCountry(Base):

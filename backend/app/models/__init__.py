@@ -4,6 +4,7 @@ from app.models.campaign import (
     CampaignTargetPlatform,
     CampaignTargetRegion,
 )
+from app.models.collaboration import Collaboration
 from app.models.influencer import (
     ContentCategory,
     Crop,
@@ -18,6 +19,7 @@ __all__ = [
     "CampaignTargetCountry",
     "CampaignTargetPlatform",
     "CampaignTargetRegion",
+    "Collaboration",
     "ContentCategory",
     "Crop",
     "FarmType",

@@ -2,7 +2,7 @@ from collections.abc import Sequence
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
@@ -14,7 +14,7 @@ from app.models import (
     InfluencerPlatform,
     TractorBrand,
 )
-from app.schemas import InfluencerCreate, InfluencerUpdate
+from app.schemas import InfluencerCreate, InfluencerListFilters, InfluencerUpdate
 
 
 class InfluencerNotFoundError(Exception):
@@ -111,12 +111,79 @@ def _commit(session: Session) -> None:
         ) from error
 
 
-def list_influencers(session: Session) -> list[Influencer]:
+def list_influencers(
+    session: Session,
+    filters: InfluencerListFilters | None = None,
+) -> list[Influencer]:
+    filters = filters or InfluencerListFilters()
     statement = (
         select(Influencer)
         .options(*INFLUENCER_LOAD_OPTIONS)
         .order_by(Influencer.id)
     )
+
+    if filters.search:
+        statement = statement.where(
+            or_(
+                Influencer.name.icontains(filters.search, autoescape=True),
+                Influencer.email.icontains(filters.search, autoescape=True),
+                Influencer.platforms.any(
+                    InfluencerPlatform.handle.icontains(
+                        filters.search,
+                        autoescape=True,
+                    )
+                ),
+            )
+        )
+    if filters.country:
+        statement = statement.where(Influencer.country_code == filters.country)
+    if filters.region:
+        statement = statement.where(
+            func.lower(Influencer.region) == filters.region.casefold()
+        )
+    if filters.crop:
+        statement = statement.where(
+            Influencer.crops.any(
+                or_(
+                    func.lower(Crop.name) == filters.crop.casefold(),
+                    func.lower(Crop.slug) == filters.crop.casefold(),
+                )
+            )
+        )
+    if filters.category:
+        statement = statement.where(
+            Influencer.content_categories.any(
+                or_(
+                    func.lower(ContentCategory.name)
+                    == filters.category.casefold(),
+                    func.lower(ContentCategory.slug)
+                    == filters.category.casefold(),
+                )
+            )
+        )
+    if filters.status:
+        statement = statement.where(
+            Influencer.workflow_status == filters.status
+        )
+
+    platform_conditions = []
+    if filters.platform:
+        platform_conditions.append(
+            InfluencerPlatform.platform == filters.platform
+        )
+    if filters.min_followers is not None:
+        platform_conditions.append(
+            InfluencerPlatform.followers >= filters.min_followers
+        )
+    if filters.max_followers is not None:
+        platform_conditions.append(
+            InfluencerPlatform.followers <= filters.max_followers
+        )
+    if platform_conditions:
+        statement = statement.where(
+            Influencer.platforms.any(and_(*platform_conditions))
+        )
+
     return list(session.scalars(statement).all())
 
 

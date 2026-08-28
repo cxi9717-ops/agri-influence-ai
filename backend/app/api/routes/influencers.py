@@ -1,8 +1,15 @@
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_database_session
-from app.schemas import InfluencerCreate, InfluencerResponse, InfluencerUpdate
+from app.schemas import (
+    InfluencerCreate,
+    InfluencerListFilters,
+    InfluencerResponse,
+    InfluencerUpdate,
+)
 from app.services import influencers as influencer_service
 
 router = APIRouter(prefix="/influencers", tags=["influencers"])
@@ -42,9 +49,10 @@ def create_influencer(
 
 @router.get("", response_model=list[InfluencerResponse])
 def list_influencers(
+    filters: Annotated[InfluencerListFilters, Query()],
     session: Session = Depends(get_database_session),
 ) -> list[InfluencerResponse]:
-    return influencer_service.list_influencers(session)
+    return influencer_service.list_influencers(session, filters)
 
 
 @router.get("/{influencer_id}", response_model=InfluencerResponse)
@@ -84,4 +92,3 @@ def delete_influencer(
     except influencer_service.InfluencerNotFoundError as error:
         raise _not_found(error) from error
     return Response(status_code=status.HTTP_204_NO_CONTENT)
-

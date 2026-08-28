@@ -258,6 +258,46 @@ class LookupResponse(BaseModel):
     slug: str
 
 
+class InfluencerListFilters(BaseModel):
+    search: str | None = Field(default=None, max_length=200)
+    platform: SocialPlatform | None = None
+    country: str | None = Field(default=None, min_length=2, max_length=2)
+    region: str | None = Field(default=None, max_length=100)
+    crop: str | None = Field(default=None, max_length=100)
+    category: str | None = Field(default=None, max_length=100)
+    min_followers: int | None = Field(default=None, ge=0)
+    max_followers: int | None = Field(default=None, ge=0)
+    status: InfluencerWorkflowStatus | None = None
+
+    @field_validator("search", "region", "crop", "category")
+    @classmethod
+    def normalize_optional_text(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        normalized = value.strip()
+        return normalized or None
+
+    @field_validator("country")
+    @classmethod
+    def normalize_filter_country(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        normalized = value.strip().upper()
+        if len(normalized) != 2 or not normalized.isalpha():
+            raise ValueError("country must be a two-letter country code")
+        return normalized
+
+    @model_validator(mode="after")
+    def validate_follower_range(self) -> Self:
+        if (
+            self.min_followers is not None
+            and self.max_followers is not None
+            and self.min_followers > self.max_followers
+        ):
+            raise ValueError("min_followers cannot be greater than max_followers")
+        return self
+
+
 class InfluencerResponse(InfluencerBase):
     model_config = ConfigDict(from_attributes=True)
 

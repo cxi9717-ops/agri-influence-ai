@@ -9,7 +9,7 @@ from sqlalchemy.pool import StaticPool
 from app.api.dependencies import get_database_session
 from app.db import Base
 from app.main import app
-from app.models import Crop, InfluencerPlatform
+from app.models import ContentCategory, Crop, InfluencerPlatform
 
 
 @pytest.fixture
@@ -91,6 +91,97 @@ def test_list_and_get_influencers(client: TestClient) -> None:
     assert [item["id"] for item in list_response.json()] == [created["id"]]
     assert get_response.status_code == 200
     assert get_response.json()["name"] == "Prairie Farmer"
+
+
+def test_list_filters_combine_across_influencer_and_lookup_fields(
+    client: TestClient,
+    database_session: Session,
+) -> None:
+    corn = Crop(name="Corn", slug="corn", is_active=True)
+    precision_ag = ContentCategory(
+        name="Precision Agriculture",
+        slug="precision-agriculture",
+        is_active=True,
+    )
+    database_session.add_all([corn, precision_ag])
+    database_session.commit()
+
+    matching_payload = influencer_payload("matching@example.com")
+    matching_payload.update(
+        {
+            "name": "Iowa Precision Farmer",
+            "country_code": "US",
+            "region": "Iowa",
+            "workflow_status": "shortlisted",
+            "crop_ids": [corn.id],
+            "content_category_ids": [precision_ag.id],
+        }
+    )
+    other_payload = influencer_payload("other@example.com")
+    other_payload.update({"name": "Alberta Wheat Grower", "platforms": []})
+
+    matching = client.post("/api/influencers", json=matching_payload).json()
+    assert client.post("/api/influencers", json=other_payload).status_code == 201
+
+    response = client.get(
+        "/api/influencers",
+        params={
+            "search": "precision",
+            "platform": "youtube",
+            "country": "us",
+            "region": "iowa",
+            "crop": "corn",
+            "category": "precision-agriculture",
+            "min_followers": 40_000,
+            "max_followers": 60_000,
+            "status": "shortlisted",
+        },
+    )
+
+    assert response.status_code == 200
+    assert [item["id"] for item in response.json()] == [matching["id"]]
+
+
+def test_list_filters_search_platform_handle_and_require_same_account_range(
+    client: TestClient,
+) -> None:
+    payload = influencer_payload("handles@example.com")
+    payload["platforms"] = [
+        {
+            "platform": "youtube",
+            "profile_url": "https://youtube.com/@smallchannel",
+            "handle": "smallchannel",
+            "followers": 5_000,
+        },
+        {
+            "platform": "instagram",
+            "profile_url": "https://instagram.com/fieldsignals",
+            "handle": "fieldsignals",
+            "followers": 80_000,
+        },
+    ]
+    created = client.post("/api/influencers", json=payload).json()
+
+    handle_response = client.get(
+        "/api/influencers",
+        params={"search": "fieldsignals"},
+    )
+    mismatched_account_response = client.get(
+        "/api/influencers",
+        params={"platform": "youtube", "min_followers": 50_000},
+    )
+
+    assert [item["id"] for item in handle_response.json()] == [created["id"]]
+    assert mismatched_account_response.json() == []
+
+
+def test_list_rejects_invalid_filter_values(client: TestClient) -> None:
+    response = client.get(
+        "/api/influencers",
+        params={"min_followers": 1000, "max_followers": 100},
+    )
+
+    assert response.status_code == 422
 
 
 def test_update_influencer(client: TestClient) -> None:

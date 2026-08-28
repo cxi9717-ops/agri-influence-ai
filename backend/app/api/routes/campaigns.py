@@ -2,8 +2,14 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_database_session
-from app.schemas import CampaignCreate, CampaignResponse, CampaignUpdate
+from app.schemas import (
+    CampaignCreate,
+    CampaignResponse,
+    CampaignUpdate,
+    MatchScoreResponse,
+)
 from app.services import campaigns as campaign_service
+from app.services import match_scores as match_score_service
 
 router = APIRouter(prefix="/campaigns", tags=["campaigns"])
 
@@ -30,6 +36,27 @@ def list_campaigns(
     session: Session = Depends(get_database_session),
 ) -> list[CampaignResponse]:
     return campaign_service.list_campaigns(session)
+
+
+@router.get(
+    "/{campaign_id}/influencers/{influencer_id}/match-score",
+    response_model=MatchScoreResponse,
+)
+def get_influencer_match_score(
+    campaign_id: int,
+    influencer_id: int,
+    session: Session = Depends(get_database_session),
+) -> MatchScoreResponse:
+    try:
+        return match_score_service.get_match_score(
+            session,
+            campaign_id,
+            influencer_id,
+        )
+    except match_score_service.CampaignNotFoundError as error:
+        raise _http_error(status.HTTP_404_NOT_FOUND, error) from error
+    except match_score_service.InfluencerNotFoundError as error:
+        raise _http_error(status.HTTP_404_NOT_FOUND, error) from error
 
 
 @router.get("/{campaign_id}", response_model=CampaignResponse)

@@ -8,6 +8,11 @@ from app.schemas.influencer import (
     InfluencerResponse,
     InfluencerUpdate,
 )
+from app.schemas.match_score import (
+    MatchScoreBreakdown,
+    MatchScoreResponse,
+    ScoreDimension,
+)
 
 __all__ = [
     "CampaignCreate",
@@ -20,4 +25,7 @@ __all__ = [
     "InfluencerPlatformUpdate",
     "InfluencerResponse",
     "InfluencerUpdate",
+    "MatchScoreBreakdown",
+    "MatchScoreResponse",
+    "ScoreDimension",
 ]

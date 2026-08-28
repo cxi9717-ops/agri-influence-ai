@@ -10,8 +10,15 @@ from sqlalchemy.pool import StaticPool
 from app.api.dependencies import get_database_session
 from app.db import Base
 from app.main import app
-from app.enums import CampaignObjective
-from app.models import Campaign, CampaignTargetCountry, ContentCategory, Crop
+from app.enums import CampaignObjective, SocialPlatform
+from app.models import (
+    Campaign,
+    CampaignTargetCountry,
+    ContentCategory,
+    Crop,
+    Influencer,
+    InfluencerPlatform,
+)
 
 
 @pytest.fixture
@@ -73,6 +80,56 @@ def add_lookups(session: Session, active: bool = True) -> tuple[Crop, ContentCat
     session.add_all([crop, category])
     session.commit()
     return crop, category
+
+
+def test_match_score_endpoint_returns_dynamic_breakdown(
+    client: TestClient,
+    database_session: Session,
+) -> None:
+    crop_record, category_record = add_lookups(database_session)
+    campaign_response = client.post(
+        "/api/campaigns",
+        json=campaign_payload(crop_record.id, category_record.id),
+    )
+    influencer = Influencer(
+        name="Demo Match Candidate",
+        country_code="US",
+        region="Iowa",
+        language_code="en",
+        crops=[crop_record],
+        content_categories=[category_record],
+        platforms=[
+            InfluencerPlatform(
+                platform=SocialPlatform.YOUTUBE,
+                profile_url="https://youtube.com/@demo-match-candidate",
+                handle="demo-match-candidate",
+                followers=50_000,
+                engagement_rate="5.00",
+            )
+        ],
+    )
+    database_session.add(influencer)
+    database_session.commit()
+
+    response = client.get(
+        f"/api/campaigns/{campaign_response.json()['id']}"
+        f"/influencers/{influencer.id}/match-score"
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["eligible"] is True
+    assert body["scoring_version"] == "v1"
+    assert body["total_score"] == 89.5
+    assert body["breakdown"]["crop"]["score"] == 10.0
+    assert body["breakdown"]["engagement"]["score"] == 20.0
+
+
+def test_match_score_endpoint_returns_not_found(client: TestClient) -> None:
+    response = client.get("/api/campaigns/999/influencers/999/match-score")
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Campaign 999 was not found"}
 
 
 def test_create_campaign_with_all_targets(

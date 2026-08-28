@@ -13,9 +13,14 @@ from app.schemas.match_score import (
     MatchScoreResponse,
     ScoreDimension,
 )
+from app.schemas.recommendation import (
+    CampaignRecommendationResponse,
+    RecommendationPlatform,
+)
 
 __all__ = [
     "CampaignCreate",
+    "CampaignRecommendationResponse",
     "CampaignResponse",
     "CampaignUpdate",
     "InfluencerCreate",
@@ -27,5 +32,6 @@ __all__ = [
     "InfluencerUpdate",
     "MatchScoreBreakdown",
     "MatchScoreResponse",
+    "RecommendationPlatform",
     "ScoreDimension",
 ]

@@ -4,12 +4,14 @@ from sqlalchemy.orm import Session
 from app.api.dependencies import get_database_session
 from app.schemas import (
     CampaignCreate,
+    CampaignRecommendationResponse,
     CampaignResponse,
     CampaignUpdate,
     MatchScoreResponse,
 )
 from app.services import campaigns as campaign_service
 from app.services import match_scores as match_score_service
+from app.services import recommendations as recommendation_service
 
 router = APIRouter(prefix="/campaigns", tags=["campaigns"])
 
@@ -56,6 +58,23 @@ def get_influencer_match_score(
     except match_score_service.CampaignNotFoundError as error:
         raise _http_error(status.HTTP_404_NOT_FOUND, error) from error
     except match_score_service.InfluencerNotFoundError as error:
+        raise _http_error(status.HTTP_404_NOT_FOUND, error) from error
+
+
+@router.get(
+    "/{campaign_id}/recommendations",
+    response_model=list[CampaignRecommendationResponse],
+)
+def get_campaign_recommendations(
+    campaign_id: int,
+    session: Session = Depends(get_database_session),
+) -> list[CampaignRecommendationResponse]:
+    try:
+        return recommendation_service.get_campaign_recommendations(
+            session,
+            campaign_id,
+        )
+    except recommendation_service.CampaignNotFoundError as error:
         raise _http_error(status.HTTP_404_NOT_FOUND, error) from error
 
 

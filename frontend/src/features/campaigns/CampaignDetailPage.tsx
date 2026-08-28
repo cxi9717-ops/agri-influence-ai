@@ -167,7 +167,11 @@ export function CampaignDetailPage() {
           <Detail title="Content Categories"><Tags values={campaign.target_content_categories.map((item) => item.name)} /></Detail>
         </div>
       )}
-      <CampaignRecommendations key={`${campaign.id}-${campaign.updated_at}`} campaignId={campaign.id} />
+      <CampaignRecommendations
+        key={`${campaign.id}-${campaign.updated_at}`}
+        campaignId={campaign.id}
+        campaignName={campaign.name}
+      />
     </div>
   )
 }

@@ -50,6 +50,19 @@ export function DashboardLayout() {
             <span className="h-2 w-2 rounded-full bg-current" aria-hidden="true" />
             Campaigns
           </NavLink>
+          <NavLink
+            to="/collaborations"
+            className={({ isActive }) =>
+              `mt-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                isActive
+                  ? 'bg-emerald-50 text-emerald-800'
+                  : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+              }`
+            }
+          >
+            <span className="h-2 w-2 rounded-full bg-current" aria-hidden="true" />
+            Collaborations
+          </NavLink>
         </nav>
 
         <div className="border-t border-slate-200 px-6 py-4">

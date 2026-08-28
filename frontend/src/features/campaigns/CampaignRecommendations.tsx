@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   type CampaignRecommendation,
@@ -6,6 +7,9 @@ import {
 } from '../../api/campaigns'
 import { compactNumber, PLATFORM_LABELS } from '../influencers/presentation'
 import { useCampaignRecommendations } from './useCampaignRecommendations'
+import type { Collaboration } from '../../api/collaborations'
+import { CollaborationDialog } from '../collaborations/CollaborationDialog'
+import { CollaborationForm } from '../collaborations/CollaborationForm'
 
 const breakdownLabels: Array<[keyof MatchScoreBreakdown, string]> = [
   ['crop', 'Crop Fit'],
@@ -71,9 +75,13 @@ function RecommendationMessage({
 function RecommendationCard({
   recommendation,
   rank,
+  campaignName,
+  onStart,
 }: {
   recommendation: CampaignRecommendation
   rank: number
+  campaignName: string
+  onStart: (recommendation: CampaignRecommendation) => void
 }) {
   const followerAccount = highestFollowerAccount(recommendation.platforms)
   const location = recommendation.region
@@ -154,12 +162,30 @@ function RecommendationCard({
           ))}
         </ul>
       </div>
+      <div className="mt-5 flex justify-end border-t border-slate-100 pt-4">
+        <button
+          type="button"
+          onClick={() => onStart(recommendation)}
+          className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800"
+          aria-label={`Start collaboration with ${recommendation.name} for ${campaignName}`}
+        >
+          Start Collaboration
+        </button>
+      </div>
     </article>
   )
 }
 
-export function CampaignRecommendations({ campaignId }: { campaignId: number }) {
+export function CampaignRecommendations({
+  campaignId,
+  campaignName,
+}: {
+  campaignId: number
+  campaignName: string
+}) {
   const { data, error, isLoading, retry } = useCampaignRecommendations(campaignId)
+  const [selected, setSelected] = useState<CampaignRecommendation | null>(null)
+  const [created, setCreated] = useState<Collaboration | null>(null)
 
   return (
     <section className="mt-8 border-t border-slate-200 pt-8" aria-labelledby="recommended-influencers-title">
@@ -180,6 +206,13 @@ export function CampaignRecommendations({ campaignId }: { campaignId: number }) 
         ) : null}
       </div>
 
+      {created ? (
+        <div className="mb-5 flex flex-col justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 sm:flex-row sm:items-center">
+          <span>Collaboration started. The historical selection score was captured by the backend.</span>
+          <Link to="/collaborations" className="font-semibold text-emerald-800 hover:text-emerald-950">View collaborations</Link>
+        </div>
+      ) : null}
+
       {isLoading ? (
         <RecommendationLoading />
       ) : error ? (
@@ -189,10 +222,35 @@ export function CampaignRecommendations({ campaignId }: { campaignId: number }) 
       ) : (
         <div className="grid gap-4 xl:grid-cols-2">
           {data.map((recommendation, index) => (
-            <RecommendationCard key={recommendation.influencer_id} recommendation={recommendation} rank={index + 1} />
+            <RecommendationCard
+              key={recommendation.influencer_id}
+              recommendation={recommendation}
+              rank={index + 1}
+              campaignName={campaignName}
+              onStart={setSelected}
+            />
           ))}
         </div>
       )}
+      {selected ? (
+        <CollaborationDialog
+          title="Start collaboration"
+          description="The campaign, influencer, and current Match Score are already selected. Add the initial agreement details below."
+        >
+          <CollaborationForm
+            campaigns={[{ id: campaignId, name: campaignName }]}
+            influencers={[{ id: selected.influencer_id, name: selected.name }]}
+            presetCampaignId={campaignId}
+            presetInfluencerId={selected.influencer_id}
+            selectionScore={selected.total_score}
+            onCancel={() => setSelected(null)}
+            onSaved={(collaboration) => {
+              setCreated(collaboration)
+              setSelected(null)
+            }}
+          />
+        </CollaborationDialog>
+      ) : null}
     </section>
   )
 }

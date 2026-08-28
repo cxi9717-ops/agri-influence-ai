@@ -32,6 +32,23 @@ uvicorn app.main:app --reload
 
 The API runs at `http://127.0.0.1:8000`. Check it at `http://127.0.0.1:8000/api/health` or open the interactive documentation at `http://127.0.0.1:8000/docs`.
 
+### Seed fictional demo influencers
+
+From `backend/`, apply migrations and run the repeatable seed script:
+
+```powershell
+python -m alembic upgrade head
+python -m scripts.seed
+```
+
+Running the seed command again updates the same 25 fictional demo profiles without creating duplicates. To delete and recreate only the fictional profiles owned by the seed script:
+
+```powershell
+python -m scripts.seed --reset-demo
+```
+
+The `--reset-demo` option preserves unrelated influencers and shared lookup data. It does not affect campaign or collaboration tables.
+
 ## Run the frontend
 
 From `frontend/` in a second terminal:
@@ -57,4 +74,3 @@ Frontend, from `frontend/`:
 pnpm lint
 pnpm build
 ```
-

@@ -6,8 +6,15 @@ from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
 from app.db import Base
-from app.enums import SocialPlatform
-from app.models import ContentCategory, Crop, Influencer, InfluencerPlatform
+from app.enums import CampaignObjective, CollaborationType, SocialPlatform
+from app.models import (
+    Campaign,
+    Collaboration,
+    ContentCategory,
+    Crop,
+    Influencer,
+    InfluencerPlatform,
+)
 from scripts.seed import SEEDS, demo_emails, seed_database
 
 
@@ -108,8 +115,7 @@ def test_demo_reset_recreates_demo_records_and_preserves_unrelated_data(
         ).all()
     )
     preserved = session.get(Influencer, unrelated_id)
-    assert len(recreated_demo_ids) == len(SEEDS)
-    assert recreated_demo_ids.isdisjoint(original_demo_ids)
+    assert recreated_demo_ids == original_demo_ids
     assert preserved is not None
     assert preserved.email == "unrelated@customer.test"
     assert {crop.id for crop in preserved.crops} == {custom_crop_id}
@@ -121,3 +127,36 @@ def test_demo_reset_recreates_demo_records_and_preserves_unrelated_data(
     assert len(all_emails) == len(SEEDS) + 1
     assert len(all_emails) == len(set(all_emails))
     assert "unrelated@customer.test" in all_emails
+
+
+def test_demo_reset_preserves_collaboration_and_influencer_identity(
+    session: Session,
+) -> None:
+    seed_database(session)
+    demo = session.scalar(
+        select(Influencer).where(Influencer.email == demo_emails()[0])
+    )
+    assert demo is not None
+    original_influencer_id = demo.id
+    campaign = Campaign(
+        name="Seed Reset Safety Campaign",
+        product="Fictional Demo Product",
+        objective=CampaignObjective.BRAND_AWARENESS,
+    )
+    collaboration = Collaboration(
+        campaign=campaign,
+        influencer=demo,
+        collaboration_type=CollaborationType.PRODUCT_REVIEW,
+    )
+    session.add(collaboration)
+    session.commit()
+    collaboration_id = collaboration.id
+
+    seed_database(session, reset_demo=True)
+
+    preserved_collaboration = session.get(Collaboration, collaboration_id)
+    preserved_influencer = session.get(Influencer, original_influencer_id)
+    assert preserved_collaboration is not None
+    assert preserved_influencer is not None
+    assert preserved_collaboration.influencer_id == original_influencer_id
+    assert preserved_influencer.email == demo_emails()[0]

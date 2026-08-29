@@ -156,7 +156,11 @@ export function CollaborationsPage() {
       ) : null}
 
       {creating ? (
-        <CollaborationDialog title="Create collaboration" description="Select an existing campaign and influencer, then capture the initial agreement details.">
+        <CollaborationDialog
+          title="Create collaboration"
+          description="Select an existing campaign and influencer, then capture the initial agreement details."
+          onClose={() => setCreating(false)}
+        >
           <CollaborationForm
             campaigns={campaigns}
             influencers={influencers}
@@ -169,7 +173,11 @@ export function CollaborationsPage() {
         </CollaborationDialog>
       ) : null}
       {editing ? (
-        <CollaborationDialog title="Edit collaboration" description="Update workflow and agreement details. The historical selection score will not be recalculated.">
+        <CollaborationDialog
+          title="Edit collaboration"
+          description="Update workflow and agreement details. The historical selection score will not be recalculated."
+          onClose={() => setEditing(null)}
+        >
           <CollaborationForm
             collaboration={editing}
             campaigns={campaigns}

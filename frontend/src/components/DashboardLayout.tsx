@@ -98,6 +98,34 @@ export function DashboardLayout() {
           </div>
         </header>
 
+        <nav
+          className="overflow-x-auto border-b border-slate-200 bg-white px-4 py-2 lg:hidden"
+          aria-label="Mobile primary navigation"
+        >
+          <div className="flex min-w-max gap-1">
+            {[
+              ['/influencers', 'Influencers'],
+              ['/campaigns', 'Campaigns'],
+              ['/collaborations', 'Collaborations'],
+              ['/analytics', 'Analytics'],
+            ].map(([path, label]) => (
+              <NavLink
+                key={path}
+                to={path}
+                className={({ isActive }) =>
+                  `rounded-lg px-3 py-2 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
+                    isActive
+                      ? 'bg-emerald-50 text-emerald-800'
+                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                  }`
+                }
+              >
+                {label}
+              </NavLink>
+            ))}
+          </div>
+        </nav>
+
         <main className="px-4 py-8 sm:px-6 lg:px-8">
           <Outlet />
         </main>

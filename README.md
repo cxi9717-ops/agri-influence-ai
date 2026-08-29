@@ -41,13 +41,13 @@ python -m alembic upgrade head
 python -m scripts.seed
 ```
 
-Running the seed command again updates the same 25 fictional demo profiles without creating duplicates. To delete and recreate only the fictional profiles owned by the seed script:
+Running the seed command again updates the same 25 fictional demo profiles without creating duplicates. To restore all seed-owned fields and relationships to their canonical demo values:
 
 ```powershell
 python -m scripts.seed --reset-demo
 ```
 
-The `--reset-demo` option preserves unrelated influencers and shared lookup data. It does not affect campaign or collaboration tables.
+The `--reset-demo` option resets demo Influencers in place, preserving their IDs and existing Collaboration history. It also preserves unrelated Influencers and shared lookup data.
 
 ## Run the frontend
 

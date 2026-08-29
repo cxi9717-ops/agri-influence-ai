@@ -236,6 +236,7 @@ export function CampaignRecommendations({
         <CollaborationDialog
           title="Start collaboration"
           description="The campaign, influencer, and current Match Score are already selected. Add the initial agreement details below."
+          onClose={() => setSelected(null)}
         >
           <CollaborationForm
             campaigns={[{ id: campaignId, name: campaignName }]}

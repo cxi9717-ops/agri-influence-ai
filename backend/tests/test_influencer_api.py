@@ -67,6 +67,16 @@ def influencer_payload(email: str = "farmer@example.com") -> dict[str, object]:
     }
 
 
+def test_create_rejects_unknown_field(client: TestClient) -> None:
+    payload = influencer_payload()
+    payload["workfow_status"] = "new"
+
+    response = client.post("/api/influencers", json=payload)
+
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["type"] == "extra_forbidden"
+
+
 def test_create_influencer_with_platform_accounts(client: TestClient) -> None:
     response = client.post("/api/influencers", json=influencer_payload())
 

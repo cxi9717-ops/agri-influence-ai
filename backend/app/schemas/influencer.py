@@ -55,10 +55,12 @@ class InfluencerPlatformBase(BaseModel):
 
 
 class InfluencerPlatformCreate(InfluencerPlatformBase):
-    pass
+    model_config = ConfigDict(extra="forbid")
 
 
 class InfluencerPlatformUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     platform: SocialPlatform | None = None
     profile_url: AnyHttpUrl | None = None
     handle: NonEmptyString | None = Field(default=None, max_length=100)
@@ -146,6 +148,8 @@ class InfluencerBase(BaseModel):
 
 
 class InfluencerCreate(InfluencerBase):
+    model_config = ConfigDict(extra="forbid")
+
     platforms: list[InfluencerPlatformCreate] = Field(default_factory=list)
     farm_type_ids: list[int] = Field(default_factory=list)
     crop_ids: list[int] = Field(default_factory=list)
@@ -180,6 +184,8 @@ class InfluencerCreate(InfluencerBase):
 
 
 class InfluencerUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     name: NonEmptyString | None = Field(default=None, max_length=200)
     email: EmailStr | None = None
     country_code: str | None = Field(default=None, min_length=2, max_length=2)

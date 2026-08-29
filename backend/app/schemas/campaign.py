@@ -80,6 +80,8 @@ class CampaignBase(BaseModel):
 
 
 class CampaignCreate(CampaignBase):
+    model_config = ConfigDict(extra="forbid")
+
     target_countries: list[str] = Field(default_factory=list)
     target_regions: list[CampaignTargetRegionInput] = Field(default_factory=list)
     target_crop_ids: list[int] = Field(default_factory=list)
@@ -125,6 +127,8 @@ class CampaignCreate(CampaignBase):
 
 
 class CampaignUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     name: NonEmptyString | None = Field(default=None, max_length=200)
     product: NonEmptyString | None = Field(default=None, max_length=200)
     description: str | None = Field(default=None, max_length=10_000)

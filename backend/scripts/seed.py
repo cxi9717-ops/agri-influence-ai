@@ -2,7 +2,7 @@ import argparse
 from dataclasses import dataclass
 from decimal import Decimal, ROUND_HALF_UP
 
-from sqlalchemy import delete, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db import SessionLocal
@@ -121,15 +121,7 @@ def demo_emails() -> tuple[str, ...]:
     return tuple(f"{seed.slug}@example.com" for seed in SEEDS)
 
 
-def clear_demo_influencers(session: Session) -> None:
-    session.execute(delete(Influencer).where(Influencer.email.in_(demo_emails())))
-    session.flush()
-
-
 def seed_database(session: Session, reset_demo: bool = False) -> int:
-    if reset_demo:
-        clear_demo_influencers(session)
-
     for seed in SEEDS:
         email = f"{seed.slug}@example.com"
         influencer = session.scalar(select(Influencer).where(Influencer.email == email))
@@ -185,7 +177,7 @@ def main() -> None:
     arguments = parse_arguments()
     with SessionLocal() as session:
         count = seed_database(session, reset_demo=arguments.reset_demo)
-    action = "Reset and seeded" if arguments.reset_demo else "Seeded"
+    action = "Reset in place and seeded" if arguments.reset_demo else "Seeded"
     print(f"{action} {count} fictional influencer demo profiles.")
 
 

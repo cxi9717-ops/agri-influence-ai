@@ -82,6 +82,20 @@ def add_lookups(session: Session, active: bool = True) -> tuple[Crop, ContentCat
     return crop, category
 
 
+def test_create_rejects_unknown_field(
+    client: TestClient,
+    database_session: Session,
+) -> None:
+    crop_record, category_record = add_lookups(database_session)
+    payload = campaign_payload(crop_record.id, category_record.id)
+    payload["budet_currency"] = "USD"
+
+    response = client.post("/api/campaigns", json=payload)
+
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["type"] == "extra_forbidden"
+
+
 def test_match_score_endpoint_returns_dynamic_breakdown(
     client: TestClient,
     database_session: Session,

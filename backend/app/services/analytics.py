@@ -19,8 +19,8 @@ from app.schemas.analytics import (
     ScoreSemantics,
     TopRecommendation,
 )
-from app.services.match_scores import SCORING_VERSION
-from app.services.recommendations import get_campaign_recommendations
+from app.services.match_scores import SCORING_VERSION, calculate_match_score
+from app.services.recommendations import CAMPAIGN_LOAD_OPTIONS, INFLUENCER_LOAD_OPTIONS
 
 TWO_PLACES = Decimal("0.01")
 
@@ -125,40 +125,53 @@ def get_recommendation_analytics(
     session: Session,
     limit: int,
 ) -> RecommendationAnalyticsResponse:
-    active_campaigns = session.execute(
-        select(Campaign.id, Campaign.name)
+    active_campaigns = session.scalars(
+        select(Campaign)
         .where(Campaign.status == CampaignStatus.ACTIVE)
+        .options(*CAMPAIGN_LOAD_OPTIONS)
         .order_by(Campaign.id)
+    ).all()
+    influencers = session.scalars(
+        select(Influencer)
+        .options(*INFLUENCER_LOAD_OPTIONS)
+        .order_by(Influencer.id)
     ).all()
     all_results: list[TopRecommendation] = []
     campaign_averages: list[CampaignRecommendationAverage] = []
 
-    for campaign_id, campaign_name in active_campaigns:
-        recommendations = get_campaign_recommendations(session, campaign_id)
-        scores = [item.total_score for item in recommendations]
+    for campaign in active_campaigns:
+        campaign_results: list[TopRecommendation] = []
+        for influencer in influencers:
+            match_score = calculate_match_score(campaign, influencer)
+            if not match_score.eligible:
+                continue
+            if match_score.total_score is None:
+                raise RuntimeError("Eligible Match Score result is missing its total")
+            campaign_results.append(
+                TopRecommendation(
+                    campaign_id=campaign.id,
+                    campaign_name=campaign.name,
+                    influencer_id=influencer.id,
+                    influencer_name=influencer.name,
+                    country=influencer.country_code,
+                    region=influencer.region,
+                    total_score=match_score.total_score,
+                    scoring_version=match_score.scoring_version,
+                )
+            )
+
+        scores = [item.total_score for item in campaign_results]
         average = _average(scores)
         if average is not None:
             campaign_averages.append(
                 CampaignRecommendationAverage(
-                    campaign_id=campaign_id,
-                    campaign_name=campaign_name,
-                    eligible_influencer_count=len(recommendations),
+                    campaign_id=campaign.id,
+                    campaign_name=campaign.name,
+                    eligible_influencer_count=len(campaign_results),
                     average_match_score=average,
                 )
             )
-        all_results.extend(
-            TopRecommendation(
-                campaign_id=campaign_id,
-                campaign_name=campaign_name,
-                influencer_id=item.influencer_id,
-                influencer_name=item.name,
-                country=item.country,
-                region=item.region,
-                total_score=item.total_score,
-                scoring_version=item.scoring_version,
-            )
-            for item in recommendations
-        )
+        all_results.extend(campaign_results)
 
     all_results.sort(key=lambda item: (-item.total_score, item.campaign_id, item.influencer_id))
     campaign_averages.sort(key=lambda item: (-item.average_match_score, item.campaign_id))

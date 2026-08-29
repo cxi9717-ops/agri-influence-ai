@@ -1,143 +1,144 @@
-# AgriInfluence AI - Repository Guidance
+# AgriInfluence AI repository guidance
 
-## Project purpose
+## Project purpose and current scope
 
-AgriInfluence AI is a North American agricultural influencer-marketing management platform for an agricultural technology company.
+AgriInfluence AI is a North American agricultural influencer marketing management platform. The current repository is a working portfolio application, not an initialization scaffold.
 
-The intended workflow is:
+Implemented modules are:
 
-1. Influencer discovery
-2. Influencer evaluation
-3. Campaign matching
-4. Outreach
-5. Collaboration management
-6. Content delivery
-7. Campaign performance analysis
+- Influencer management, agricultural profiles, social accounts, search, and filters
+- Campaign management and targeting
+- Geographic eligibility and deterministic Match Score v1
+- Campaign-specific Influencer recommendations
+- Collaboration management and historical selection-score snapshots
+- Basic operational and recommendation analytics
+- Fictional, repeatable demo data
 
-## Current status
+Do not describe outreach, deliverables, Campaign outcome tracking, authentication, external social integrations, or runtime AI as implemented features.
 
-This project is in the planning and initialization stage. Do not generate application code, scaffold frameworks, install dependencies, or create databases unless the user explicitly asks for implementation.
+## Architecture
 
-When implementation begins, favor small, testable increments that a beginner can understand and run locally.
+Use the existing practical modular monolith:
 
-## Planned technology stack
+- Frontend: React, TypeScript, React Router, Vite, Tailwind CSS
+- Backend: FastAPI, Pydantic, SQLAlchemy
+- Database: SQLite
+- Migrations: Alembic
+- Communication: REST/JSON under `/api`
 
-- Frontend: React, TypeScript, Vite, Tailwind CSS
-- Backend: Python, FastAPI, SQLAlchemy
-- Database: SQLite for the initial local application
-- Charts: Recharts
+Backend responsibilities are separated deliberately:
 
-Do not replace or substantially expand this stack without explaining the reason and obtaining user agreement.
+- `app/api/routes/`: HTTP coordination and status codes
+- `app/schemas/`: request/response validation and normalization
+- `app/services/`: business rules, persistence workflows, scoring, ranking, and analytics
+- `app/models/`: SQLAlchemy persistence, relationships, indexes, and constraints
 
-## Architecture direction
+Frontend code is organized by business feature under `frontend/src/features/`, with typed HTTP clients under `frontend/src/api/` and genuinely reusable components under `frontend/src/components/`.
 
-Use a practical modular monolith:
+Do not introduce microservices, message brokers, workflow engines, background-job infrastructure, or complex dependency injection without a demonstrated requirement and user approval.
 
-- One React frontend
-- One FastAPI backend
-- One relational database
-- REST/JSON communication between frontend and backend
+## Domain terminology
 
-Do not introduce microservices, message brokers, event sourcing, a workflow engine, or complex dependency-injection infrastructure unless a demonstrated requirement justifies them.
+Use these terms consistently:
 
-Backend responsibilities should remain separated:
+- `Influencer`: an agricultural creator or industry voice being evaluated or engaged
+- `InfluencerPlatform`: one platform-specific account and its account-level metrics
+- `Campaign`: a marketing initiative with objectives and targeting requirements
+- `Collaboration`: the unique relationship between one Campaign and one Influencer
+- `Match Score`: the dynamic, deterministic v1 measure of Campaign-specific fit
+- `Match Score at Selection`: a historical Collaboration snapshot, not a live score
 
-- API routes handle HTTP input and output.
-- Schemas validate API requests and responses.
-- Services contain business workflows and rules.
-- SQLAlchemy models represent persisted data.
-- Integrations isolate AI providers and external services.
+Use capitalized domain terms in product documentation when referring to these entities. Do not invent alternate names without a domain reason.
 
-Frontend code should be organized primarily by business feature, with shared components used only when they are genuinely reusable.
+## Non-negotiable business semantics
 
-## Core business modules
+- Geography is a hard eligibility filter and contributes no Match Score points.
+- Match Score v1 is deterministic, explainable, dynamic, and not stored as a recommendation record.
+- Numeric weights are Crop 10, Content Category 20, Platform 15, Follower Range 30, Engagement 20, and Profile Completeness 5.
+- Platform Fit is proportional coverage of distinct targeted platforms.
+- Followers and average views must never be summed across platforms.
+- Engagement is balanced by averaging within each eligible platform before averaging platform results.
+- Geography is currently the only recommendation hard filter.
+- Recommendation ties are deterministic by Influencer ID.
+- One Collaboration is allowed per Campaign–Influencer pair.
+- A Collaboration selection score is a historical snapshot and must not be automatically rewritten.
+- Current recommendation analytics must not mix in historical Collaboration snapshots.
+- Analytics represents operational state and recommendation fit, not Campaign performance or marketing outcomes.
+- Demo resets must preserve seed-owned Influencer IDs and Collaboration history.
+- Inactive lookup records cannot be newly selected, although historical attached records may still participate in ID-based scoring.
 
-- Influencers
-- Campaigns
-- Collaborations
-- Outreach
-- Deliverables
-- Matching
-- Analytics
-- AI assistance
-- Users and administration, when deployment requires them
+## Development rules
 
-`Collaboration` is the central relationship between an influencer and a campaign. Outreach activity, deliverables, compensation, pipeline status, and performance should attach to that relationship where appropriate.
+1. Build or change one coherent feature at a time.
+2. Do not generate or redesign the whole application in one task.
+3. Keep frontend and backend modules separated through explicit API contracts.
+4. Prefer readable code over clever abstractions.
+5. Use TypeScript types consistently; avoid `any` without a narrow documented boundary.
+6. Keep business logic outside FastAPI route handlers.
+7. Validate API input with Pydantic and enforce important integrity rules in the database.
+8. Write schemas must reject unknown fields unless an explicitly documented compatibility requirement says otherwise.
+9. Preserve the distinction between omitted values and explicitly cleared values in update behavior.
+10. Use Alembic for persisted schema changes; do not rely on ad hoc table creation.
+11. Keep SQLite foreign-key enforcement enabled.
+12. Avoid unnecessary dependencies and infrastructure.
+13. Do not silently modify unrelated files or overwrite user changes.
+14. Preserve verified behavior and add regression coverage when correcting an established path.
+15. Explain important architectural decisions and tradeoffs clearly.
+16. Keep commits focused and descriptive; this is a portfolio repository.
+17. Never commit secrets, generated databases, virtual environments, dependency folders, build output, caches, or local environment files.
 
-## Business terminology
+## Change boundaries
 
-Use these terms consistently in code, API contracts, database models, tests, and documentation:
+- Do not change Match Score formulas while working on recommendations, Collaboration, analytics, or UI presentation unless a verified scoring bug is in scope.
+- Do not persist recommendation results merely to simplify display or analytics.
+- Do not reinterpret `match_score_at_selection` as a current score.
+- Do not add cross-platform audience or view aggregates.
+- Do not add authentication, AI, outreach, deliverables, external integrations, or Campaign-performance claims unless explicitly requested as a new feature.
+- When deleting or resetting data, verify cascade behavior and preserve unrelated records.
 
-- `Influencer`: a creator or industry voice being evaluated or engaged.
-- `Campaign`: a marketing initiative with goals, requirements, dates, and budget.
-- `Collaboration`: the relationship between one Influencer and one Campaign.
-- `Deliverable`: a piece of content or other agreed output for a Collaboration.
-- `Match Score`: an explainable measure of an Influencer's fit for a Campaign.
-- `Performance Metric`: a measured campaign, collaboration, influencer, or content result.
+## Verification commands
 
-Do not introduce alternate names for these concepts without a clear domain reason.
+Run commands from the directory indicated.
 
-## Recommended implementation order
+Backend, from `backend/`:
 
-Build the non-AI workflow first:
+```powershell
+python -m pytest
+python -m alembic check
+```
 
-1. Project foundation
-2. Influencer CRUD, social accounts, tags, search, and filters
-3. Campaign CRUD and requirements
-4. Campaign-influencer collaborations and pipeline stages
-5. Outreach history and deliverable tracking
-6. Explainable, deterministic Match Score
-7. Basic decision-oriented analytics
-8. AI outreach drafts and influencer analysis
-9. Authentication, deployment hardening, and external integrations
+Frontend, from `frontend/`:
 
-The first end-to-end milestone should let a user create an influencer, create a campaign, add the influencer to it, update the collaboration stage, and complete a deliverable.
+```powershell
+pnpm test
+pnpm lint
+pnpm typecheck
+pnpm build
+```
 
-## Product and data rules
+For documentation or whitespace-sensitive changes, also run from the repository root:
 
-- Prefer explicit relational data over large unstructured records.
-- Distinguish missing values from zero values.
-- Define metrics such as engagement rate, reach, and conversion before calculating them.
-- Match Scores must expose their component factors and weights.
-- AI output is an editable draft, never an unquestioned fact or automatic external action.
-- The core workflow must continue to function when AI is unavailable.
-- Start with manual entry and CSV import rather than depending on social-platform scraping.
-- Record metric source and reporting period when performance data is stored.
-- Treat contact details, pricing, correspondence, and internal notes as sensitive data.
+```powershell
+git diff --check
+git status --short
+```
 
-## Development conventions
+Start with focused tests for the changed behavior, then run the broader relevant suite. Do not claim success solely because files were created or a build started.
 
-- Build one feature at a time through small, reviewable changes.
-- Do not generate or redesign the whole application in one task.
-- Keep frontend and backend modules separated, with communication through explicit API contracts.
-- Prefer readable code over clever abstractions. Add abstractions only when concrete uses justify them.
-- Use TypeScript types consistently. Avoid `any` unless a narrow, documented integration boundary makes it unavoidable.
-- Keep business logic outside FastAPI route handlers. Routes should coordinate input, services, and responses.
-- Validate all API inputs and enforce important integrity rules in the database.
-- Run tests or the relevant lint, type, build, or migration checks after meaningful changes.
-- Do not silently change unrelated files. Preserve user changes and clearly report incidental edits when they are unavoidable.
-- Explain important architectural decisions and their practical tradeoffs in beginner-friendly language.
-- Avoid unnecessary dependencies. Before adding one, explain the problem it solves and prefer an established, well-maintained package.
-- Preserve existing working functionality during later changes. Add regression coverage when changing established behavior.
-- Use Alembic migrations from the first persisted schema change.
-- Keep SQLAlchemy models reasonably portable so PostgreSQL remains a future option.
-- Add focused tests alongside business rules and important API behavior.
-- Never commit secrets, API keys, generated databases, dependency directories, or local environment files.
+## Local development facts
 
-## Verification expectations
-
-When code exists, run the smallest relevant checks first, followed by the broader test suite when practical. Report exactly what was run and any checks that could not be run.
-
-Do not claim that a feature works solely because files were created. Verify behavior through tests or a reproducible manual check.
+- Apply migrations from `backend/` with `python -m alembic upgrade head` before seeding or running against a new database.
+- Start the API with `python -m uvicorn app.main:app --reload`.
+- Start the frontend with `pnpm dev`; Vite proxies `/api` to `http://127.0.0.1:8000`.
+- No environment variables or external credentials are currently required.
+- The generated SQLite database is `backend/agri_influence.db` and is ignored.
+- `python -m scripts.seed` is idempotent.
+- `python -m scripts.seed --reset-demo` restores demo records in place and must preserve their IDs and Collaboration relationships.
 
 ## Documentation expectations
 
-Keep setup instructions and architecture notes synchronized with the implementation. When introducing a new environment variable, migration step, external service, or developer command, document it in the appropriate project README.
-
-This is a portfolio project. Treat readability, a clear commit history, and accurate documentation as part of the product:
-
-- Keep commits focused on one coherent change and use descriptive commit messages.
-- Do not mix formatting or unrelated cleanup into feature commits.
-- Choose clear domain-oriented names and document non-obvious decisions.
-- Keep setup instructions reproducible for a new developer reviewing the project.
-- Update documentation in the same change when behavior, architecture, or setup changes.
+- Keep the root `README.md` accurate for a hiring reviewer and new developer.
+- Use `docs/README.md` as the technical documentation index rather than duplicating the root README.
+- Update documentation whenever commands, environment requirements, routes, scoring semantics, data ownership, or cascade behavior change.
+- Clearly separate current functionality, limitations, and future ideas.
+- Be transparent about AI-assisted development while distinguishing it from runtime product behavior.

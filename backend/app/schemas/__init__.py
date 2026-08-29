@@ -1,3 +1,12 @@
+from app.schemas.analytics import (
+    AnalyticsBucket,
+    AnalyticsOverviewResponse,
+    AnalyticsSummary,
+    CampaignRecommendationAverage,
+    RecommendationAnalyticsResponse,
+    ScoreSemantics,
+    TopRecommendation,
+)
 from app.schemas.campaign import CampaignCreate, CampaignResponse, CampaignUpdate
 from app.schemas.collaboration import (
     CollaborationCreate,
@@ -25,7 +34,11 @@ from app.schemas.recommendation import (
 )
 
 __all__ = [
+    "AnalyticsBucket",
+    "AnalyticsOverviewResponse",
+    "AnalyticsSummary",
     "CampaignCreate",
+    "CampaignRecommendationAverage",
     "CampaignRecommendationResponse",
     "CampaignResponse",
     "CampaignUpdate",
@@ -43,5 +56,8 @@ __all__ = [
     "MatchScoreBreakdown",
     "MatchScoreResponse",
     "RecommendationPlatform",
+    "RecommendationAnalyticsResponse",
+    "ScoreSemantics",
     "ScoreDimension",
+    "TopRecommendation",
 ]

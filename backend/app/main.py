@@ -5,6 +5,7 @@ from app.api.routes.campaigns import router as campaigns_router
 from app.api.routes.influencers import router as influencers_router
 from app.api.routes.lookups import router as lookups_router
 from app.api.routes.collaborations import router as collaborations_router
+from app.api.routes.analytics import router as analytics_router
 
 app = FastAPI(
     title="AgriInfluence AI API",
@@ -17,3 +18,4 @@ app.include_router(campaigns_router, prefix="/api")
 app.include_router(influencers_router, prefix="/api")
 app.include_router(lookups_router, prefix="/api")
 app.include_router(collaborations_router, prefix="/api")
+app.include_router(analytics_router, prefix="/api")

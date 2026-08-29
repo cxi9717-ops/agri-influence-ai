@@ -168,7 +168,10 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument(
         "--reset-demo",
         action="store_true",
-        help="Delete only this script's fictional demo influencers before reseeding.",
+        help=(
+            "Restore this script's fictional demo influencers in place while "
+            "preserving their IDs and Collaboration history."
+        ),
     )
     return parser.parse_args()
 

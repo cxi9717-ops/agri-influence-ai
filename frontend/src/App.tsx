@@ -6,6 +6,7 @@ import { CampaignListPage } from './features/campaigns/CampaignListPage'
 import { CampaignDetailPage } from './features/campaigns/CampaignDetailPage'
 import { CampaignCreatePage } from './features/campaigns/CampaignCreatePage'
 import { CollaborationsPage } from './features/collaborations/CollaborationsPage'
+import { AnalyticsPage } from './features/analytics/AnalyticsPage'
 
 function App() {
   return (
@@ -17,6 +18,7 @@ function App() {
         <Route path="/campaigns/new" element={<CampaignCreatePage />} />
         <Route path="/campaigns/:id" element={<CampaignDetailPage />} />
         <Route path="/collaborations" element={<CollaborationsPage />} />
+        <Route path="/analytics" element={<AnalyticsPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/influencers" replace />} />
     </Routes>
